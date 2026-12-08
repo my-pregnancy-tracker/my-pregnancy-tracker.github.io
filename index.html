@@ -145,7 +145,12 @@ details summary{cursor:pointer;color:var(--ink-2);font-size:.85rem}
 .ameta{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--ink-2);flex-wrap:wrap}.adot{opacity:.6}.abadge{width:20px;height:20px;flex:none}.aread{color:var(--ok);font-weight:700}.acard.rd .atitle{color:var(--ink-2)}
 .aheart{position:absolute;inset-inline-end:10px;bottom:8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);box-shadow:0 2px 6px rgba(60,30,40,.12);font-size:1.15rem;line-height:1;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0}.aheart[aria-pressed="true"]{color:var(--rose);border-color:var(--rose)}
 .abody .ameta{padding-inline-end:42px}
-.abanner{height:96px;border-radius:14px;display:grid;place-items:center;font-size:3rem}.athumb.pic,.abanner.pic{background-size:cover;background-repeat:no-repeat}.abanner.pic{height:150px}.wkstrip{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;text-align:center;padding:6px 0}.wkstrip button{border:0;background:none;color:var(--ink-2);font:inherit;font-weight:700;font-size:1.05rem;padding:10px 4px;cursor:pointer}.wkstrip button:disabled{opacity:.3;cursor:default}.wkstrip .cur{color:var(--rose);font-size:1.5rem;font-weight:800}
+.abanner{height:96px;border-radius:14px;display:grid;place-items:center;font-size:3rem}.athumb.pic,.abanner.pic{background-size:cover;background-repeat:no-repeat}.abanner.pic{height:150px}.wkhead,.wkbar{min-width:0;max-width:100%}.wkhead{display:grid;justify-items:center;gap:4px;text-align:center}.wkhead h2{margin:0;font-size:1.7rem;color:var(--rose)}
+.wkbar{display:flex;align-items:center;gap:6px;margin-top:6px}.wkrow{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 2px;-webkit-overflow-scrolling:touch}.wkrow::-webkit-scrollbar{display:none}
+.wkchip{flex:0 0 auto;min-width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font:inherit;font-weight:700;font-size:1.05rem;color:var(--ink-2);cursor:pointer;padding:0 6px}
+.wkchip.now{border-color:var(--rose);color:var(--rose)}.wkchip[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff;box-shadow:0 6px 14px rgba(185,71,95,.35)}
+.wkarrow{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:1.5rem;line-height:1;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0 0 3px;box-shadow:0 2px 6px rgba(60,30,40,.12)}.wkarrow:disabled{opacity:.3;cursor:default}
+.wkstrip{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;text-align:center;padding:6px 0}.wkstrip button{border:0;background:none;color:var(--ink-2);font:inherit;font-weight:700;font-size:1.05rem;padding:10px 4px;cursor:pointer}.wkstrip button:disabled{opacity:.3;cursor:default}.wkstrip .cur{color:var(--rose);font-size:1.5rem;font-weight:800}
 .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .photo{position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;aspect-ratio:3/4;background:var(--surface-2);cursor:pointer}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -755,6 +760,10 @@ function artRow(a){const rd=(S.read||[]).includes(a[0]),v=ART_VIS[a[4]]||["\u{1F
   '<button class="aheart" data-action="heart" data-id="a:'+a[0]+'" aria-pressed="'+on+'" aria-label="'+(on?'הסרה מהשמורים':'שמירה')+'">'+(on?'\u2665':'\u2661')+'</button></div>'}
 function bagItems(){const out=[];BAG.forEach(g=>g[2].forEach((x,i)=>out.push([g[0]+i,x,g[0]])));(S.bagCustom||[]).forEach(c=>out.push([c.id,c.name,"custom"]));return out}
 function bagProg(){const all=bagItems(),d=(S.bag||[]).filter(id=>all.some(x=>x[0]===id)).length;return [d,all.length]}
+function wkBar(cur,min,max,nowV,title,sub,act,setAct,chipFn,nowLbl,backLbl){
+  const chips=[];for(let n=min;n<=max;n++)chips.push('<button class="wkchip'+(n===nowV?' now':'')+'" data-action="'+setAct+'" data-v="'+n+'" aria-pressed="'+(n===cur)+'" aria-label="'+esc(chipFn(n))+'">'+(n+(act==="kmonth"?1:0))+'</button>');
+  return '<section class="card"><div class="wkhead"><h2>'+esc(title)+'</h2>'+(sub?'<div class="small muted">'+esc(sub)+'</div>':'')+(cur===nowV?'<span class="pill p-rose">'+esc(nowLbl)+'</span>':'<button class="btn ghost sm" data-action="'+act+'" data-v="0">'+esc(backLbl)+'</button>')+'</div>'+
+  '<div class="wkbar"><button class="wkarrow" data-action="'+act+'" data-v="-1" aria-label="הקודם" '+(cur<=min?'disabled':'')+'>\u203a</button><div class="wkrow">'+chips.join("")+'</div><button class="wkarrow" data-action="'+act+'" data-v="1" aria-label="הבא" '+(cur>=max?'disabled':'')+'>\u2039</button></div></section>'}
 function vContent(){
   const p=me(),g=gest(p.lmp),cw=Math.min(42,Math.max(4,S.cWeek||g.w)),sub=S.cTab||"week";
   const tabs=[["week","לשבוע שלי"],["holistic",t("holistic")],["food",t("nutrition")],["library",t("library")],["bag","תיק לידה"],["saved","שמורים ♥"]];
@@ -766,7 +775,7 @@ function vContent(){
   if(sub==="library")return h+vLibrary();
   const [bd,bt]=bagProg();
   if(g.w>=32&&bd<bt)h+='<section class="card med"><span class="eyebrow">שבוע '+g.w+'</span><h3>הגיע הזמן לארוז תיק לידה</h3><div class="small muted">'+bd+' מתוך '+bt+' פריטים ארוזים</div><button class="btn teal sm" style="justify-self:start" data-action="ctab" data-v="bag">לתיק הלידה</button></section>';
-  h+='<section class="card"><div class="wkstrip"><button data-action="cweek" data-v="-1" aria-label="שבוע קודם" '+(cw<=4?'disabled':'')+'>'+(cw>4?'שבוע '+(cw-1):'')+'</button><button class="cur" data-action="cweek" data-v="0" aria-label="לשבוע הנוכחי">שבוע '+cw+'</button><button data-action="cweek" data-v="1" aria-label="שבוע הבא" '+(cw>=42?'disabled':'')+'>'+(cw<42?'שבוע '+(cw+1):'')+'</button></div>'+(cw===g.w?'<div style="text-align:center"><span class="pill p-rose">השבוע שלך</span></div>':'<div style="text-align:center"><button class="btn ghost sm" data-action="cweek" data-v="0">לשבוע הנוכחי</button></div>')+'</section>';
+  h+=wkBar(cw,4,42,g.w,'שבוע '+cw,cw<14?'שליש ראשון':cw<28?'שליש שני':'שליש שלישי','cweek','cwset',n=>'שבוע '+n,'השבוע שלך','לשבוע הנוכחי');
   const now=ARTICLES.filter(a=>a[2]<=cw&&cw<=a[3]),rest=ARTICLES.filter(a=>!(a[2]<=cw&&cw<=a[3]));
   h+='<section class="card"><span class="eyebrow">מאמרים לשבוע '+cw+'</span><div>'+(now.length?now.map(artRow).join(""):'<div class="muted small">אין מאמרים לשבוע הזה.</div>')+'</div></section>';
   const tips=TIPS.map((x,i)=>[x,i]).filter(([x])=>x[0]<=cw&&cw<=x[1]);
@@ -1113,7 +1122,7 @@ function vKidContent(){const p=me(),kid=p.kid,am=Math.max(0,Math.floor(ageM(kid.
   if(sub==="library")return h+vLibrary();
   if(sub==="saved"){const sv=S.saved||[],arts=KID_ARTICLES.concat(ARTICLES).filter(a=>sv.includes("a:"+a[0]));return h+(arts.length?'<section class="card"><span class="eyebrow">מאמרים שמורים</span><div>'+arts.map(artRow).join("")+'</div></section>':'<section class="card"><div class="muted small">עוד לא שמרת כלום. לוחצים על ♡ ליד מאמר.</div></section>')}
   const ml=m=>m===0?"החודש הראשון":"חודש "+(m+1)+(m===23?"":"");
-  h+='<section class="card"><div class="card-h"><button class="btn ghost sm" data-action="kmonth" data-v="-1" aria-label="חודש קודם" '+(cm<=0?'disabled':'')+'>›</button><div style="text-align:center"><h2 style="margin:0">'+esc(ml(cm))+'</h2>'+(cm===Math.min(24,am)?'<span class="pill p-rose">הגיל של '+esc(kidName(kid))+'</span>':'<button class="btn ghost sm" data-action="kmonth" data-v="0">לגיל הנוכחי</button>')+'</div><button class="btn ghost sm" data-action="kmonth" data-v="1" aria-label="חודש הבא" '+(cm>=24?'disabled':'')+'>‹</button></div></section>';
+  h+=wkBar(cm,0,24,Math.min(24,am),ml(cm),'','kmonth','kmset',n=>ml(n),'הגיל של '+kidName(kid),'לגיל הנוכחי');
   const tips=KID_TIPS.map((x,i)=>[x,i]).filter(([x])=>x[0]<=cm&&cm<=x[1]);
   if(tips.length)h+='<section class="card"><span class="eyebrow">טיפים ל'+esc(ml(cm))+'</span><div class="list">'+tips.map(([x,i])=>'<div class="li"><div class="main"><span>'+esc(x[2])+'</span></div>'+heart("kt:"+i)+'</div>').join("")+'</div></section>';
   const now=KID_ARTICLES.filter(a=>a[2]<=cm&&cm<=a[3]),rest=KID_ARTICLES.filter(a=>!(a[2]<=cm&&cm<=a[3]));
@@ -1139,6 +1148,7 @@ function ppAct(act,a,v,id){const p=me();
   if(act==="tipaopen"){S.tab="tests";S.tipaOpen=S.tipaOpen===id&&a.classList.contains("tl-row")?null:id;render();const r=document.querySelector('[data-action="tipaopen"][data-id="'+id+'"].tl-row');r&&r.scrollIntoView({block:"start"});window.scrollBy(0,-80);return true}
   if(act==="tipasched"){const vv=ppFind(id);modal('<h3>תור ל'+esc(vv.he)+'</h3><form id="tipaSchedForm" data-id="'+id+'" style="display:grid;gap:8px"><label class="field">תאריך<input id="tsD" type="date" required value="'+iso(tipaDate(p.kid,vv))+'" style="border:1px solid var(--line);border-radius:10px;padding:7px;background:var(--bg)"></label><div class="row"><button class="btn teal sm">שמירה</button><button type="button" class="btn ghost sm" data-action="mclose">'+esc(t("cancel"))+'</button></div></form>');return true}
   if(act==="vitd"){S.vitD=S.vitD||{};const k=iso(todayD());S.vitD[k]=!S.vitD[k];render();return true}
+  if(act==="kmset"){S.kMonth=Number(v);render();return true}
   if(act==="kmonth"){const am=Math.floor(ageM(p.kid.dob,iso(todayD())));const c=S.kMonth==null?am:S.kMonth;S.kMonth=Number(v)===0?null:Math.min(24,Math.max(0,c+Number(v)));render();return true}
   return false}
 const ppNum=x=>{const n=parseFloat(x);return isNaN(n)?null:n};
@@ -1919,6 +1929,7 @@ function render(){
   {
     const v=(ppOn()&&{home:vPPHome,tests:vTipa,metrics:vKidMetrics,content:vKidContent}[S.tab])||{home:vHome,tests:vTests,calendar:vCalendar,metrics:vMetrics,more:vMore,profile:vProfilePage,content:vContent}[S.tab]||vHome;
     app.innerHTML='<div class="phone">'+v()+'</div>';nav.hidden=false;
+    {const sc=document.querySelector('.wkchip[aria-pressed="true"]');if(sc){const r=sc.parentElement,a=sc.getBoundingClientRect(),b=r.getBoundingClientRect();r.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2)}}
     document.getElementById("navIn").innerHTML=NAV.map(n=>'<button data-action="tab" data-v="'+n[0]+'"'+(S.tab===n[0]?' aria-current="page"':'')+'>'+icon(n[1])+'<span>'+esc(ppOn()&&n[0]==="tests"?"טיפת חלב":t(n[0]))+'</span></button>').join("");
   }
   persist(); tick();
@@ -1936,6 +1947,7 @@ document.addEventListener("click",e=>{
   if(act==="tab"){S.tab=v;S.weekSel=null;window.scrollTo(0,0)}
   else if(act==="foodcat"){S.foodCat=v}
   else if(act==="ctab"){S.tab="content";S.cTab=v;window.scrollTo(0,0)}
+  else if(act==="cwset"){S.cWeek=Number(v)}
   else if(act==="cweek"){const g=gest(p.lmp).w,c=S.cWeek||g;S.cWeek=Number(v)===0?g:Math.min(42,Math.max(4,c+Number(v)))}
   else if(act==="heart"){S.saved=S.saved||[];const i=S.saved.indexOf(id);i>=0?S.saved.splice(i,1):S.saved.push(id);if(S.openArt&&document.querySelector(".modal"))openArticle(S.openArt);toast(i>=0?"הוסר מהשמורים":"נשמר בשמורים ♥")}
   else if(act==="art"){openArticle(id);return}
