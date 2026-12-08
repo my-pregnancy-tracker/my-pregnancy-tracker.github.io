@@ -433,7 +433,7 @@ function vTimeline(){
       const shown=ev.slice(0,4),openId=S.tlOpen&&S.tlOpen.split(":")[0]===String(w)?S.tlOpen.split(":")[1]:null;
       h+='<div class="tl-row'+(cur?' cur':'')+(past?' past':'')+(wMiss?' miss':wDone?' done':'')+'" data-action="week" data-v="'+w+'" '+(cur?'id="tlNow"':'')+'><button class="tl-wk tl-wkbtn num" data-action="week" data-v="'+w+'" aria-label="שבוע '+w+', כל המידע">'+w+'</button><span class="tl-node"></span><span class="tl-body">'+
         (cur?'<span class="pill p-rose">את כאן</span>':'')+
-        (ev.length?shown.map(e=>e.x?'<button class="tl-evb" data-action="tltest" data-v="'+w+'" data-id="'+e.x.id+'" aria-expanded="'+(openId===e.x.id)+'"><span class="tl-ev'+(["result","done"].includes(e.s.k)?' ok':e.s.k==="late"?' bad':'')+'"><i class="i-test"></i>'+esc(["result","done"].includes(e.s.k)?'בוצעה: '+e.x.he:e.s.k==="late"?'⚠ עוד לא בוצעה: '+e.x.he:e.title)+'</span></button>':'<span class="tl-ev"><i class="i-'+e.k+'"></i>'+esc(e.title)+'</span>').join("")+(ev.length>4?'<span class="small muted">ועוד '+(ev.length-4)+'</span>':''):'<span class="small muted">'+esc(weekInfo(w)[0].slice(0,46))+(weekInfo(w)[0].length>46?'…':'')+'</span>')+
+        (ev.length?shown.map(e=>e.x?'<button class="tl-evb" data-action="tltest" data-v="'+w+'" data-id="'+e.x.id+'" aria-expanded="'+(openId===e.x.id)+'"><span class="tl-ev'+(["result","done"].includes(e.s.k)?' ok':e.s.k==="late"?' bad':'')+'">'+esc(["result","done"].includes(e.s.k)?'בוצעה: '+e.x.he:e.s.k==="late"?'⚠ עוד לא בוצעה: '+e.x.he:e.title)+'</span></button>':'<span class="tl-ev">'+esc(e.title)+'</span>').join("")+(ev.length>4?'<span class="small muted">ועוד '+(ev.length-4)+'</span>':''):'<span class="small muted">'+esc(weekInfo(w)[0].slice(0,46))+(weekInfo(w)[0].length>46?'…':'')+'</span>')+
         '</span><span class="tl-go" aria-hidden="true">‹</span></div>';
       if(openId){const x=testsFor(p).find(z=>z.id===openId);if(x)h+=testPanel(p,x);}}
   }
@@ -1004,7 +1004,7 @@ function tipaStatus(kid,v){const st=(kid.visits||{})[v.id]||{};if(st.done)return
   if(v.hosp)return {k:"done",label:"בבית החולים",cls:"p-ok"};
   const due=tipaDate(kid,v),now=todayD(),dd=Math.round((+now-+due)/DAY);
   if(st.date)return {k:"sched",label:"נקבע תור · "+fmt(st.date),cls:"p-teal"};
-  if(dd>28)return {k:"late",label:"⚠ עוד לא בוצע",cls:"p-bad"};
+  if(dd>28)return {k:"late",label:"עוד לא בוצע",cls:"p-bad"};
   if(dd>=-7)return {k:"now",label:"הגיע הזמן",cls:"p-warn"};
   const wk=Math.round(-dd/7),mo=Math.round(-dd/30.4);return {k:"soon",label:wk<=8?"בעוד "+(wk<=1?"שבוע":wk+" שבועות"):mo<=24?"בעוד "+mo+" חודשים":"בעוד "+Math.round(mo/12)+" שנים",cls:"p-gray"}}
 const nextTipa=kid=>TIPA.find(v=>!["done"].includes(tipaStatus(kid,v).k));
@@ -1188,9 +1188,10 @@ function remBanner(p){const m=remindersOf(p).filter(r=>r.lvl==="miss");if(!m.len
 function vReminders(p){const r=remindersOf(p);
   return '<section class="card" id="remCard"><div class="card-h"><h3 style="margin:0">🔔 התזכורות שלי</h3><span class="pill '+(r.some(x=>x.lvl==="miss")?'p-bad':'p-gray')+'">'+r.length+'</span></div>'+(r.length?'<div class="list">'+r.map(remRow).join("")+'</div>':'<div class="small muted">אין כרגע תזכורות. הכול מעודכן.</div>')+'</section>'}
 function remPopup(){const p=me(),r=remindersOf(p).filter(x=>x.lvl!=="appt"),td=iso(todayD());if(!r.length||S.remSeen===td)return;S.remSeen=td;persist();
-  modal('<div class="card-h"><h2 style="margin:0">🔔 תזכורות</h2><button class="btn ghost sm" data-action="mclose" aria-label="סגירה">✕</button></div><div class="list">'+r.slice(0,5).map(remRow).join("")+'</div>'+(r.length>5?'<div class="small muted">ועוד '+(r.length-5)+' בפרופיל.</div>':'')+'<div class="row"><button class="btn sm" data-action="remall">לכל התזכורות</button><button class="btn ghost sm" data-action="mclose">אחר כך</button></div>')}
+  modal('<div class="card-h"><h2 style="margin:0">🔔 תזכורות</h2><button class="btn ghost sm" data-action="mclose" aria-label="סגירה">✕</button></div><div class="list">'+r.slice(0,5).map(remRow).join("")+'</div>'+(r.length>5?'<div class="small muted">ועוד '+(r.length-5)+' בתזכורות.</div>':'')+'<div class="row"><button class="btn sm" data-action="remall">לכל התזכורות</button><button class="btn ghost sm" data-action="mclose">אחר כך</button></div>')}
+function vRemPage(){const p=me();return '<div class="row"><button class="btn ghost sm" data-action="tab" data-v="home">› חזרה</button></div>'+vReminders(p)}
 function remAct(act,a,v,id){
-  if(act==="remall"){closeModal();S.tab="profile";render();const c=document.getElementById("remCard");c&&c.scrollIntoView({block:"start"});return true}
+  if(act==="remall"){closeModal();S.tab="reminders";S.weekSel=null;render();window.scrollTo(0,0);return true}
   if(act==="remgo"){closeModal();const k=a.dataset.k;if(k==="tipaopen"){S.tab="tests";S.tipaOpen=id}else{S.tab="calendar";S.calView="timeline";S.weekSel=null;S.tlOpen=v+":"+id;if(+v<gest(me().lmp).w)S.tlPast=true}
     render();const r=document.querySelector('.tl-row[data-id="'+id+'"]')||document.querySelector('[data-action="tltest"][data-id="'+id+'"]');r&&r.scrollIntoView({block:"center"});return true}
   return false}
@@ -1344,7 +1345,7 @@ function statusOf(p,x){
   if(s==="result")return {k:"result",label:"תוצאה התקבלה",cls:st.flag?"p-bad":"p-ok"};
   if(s==="done")return {k:"done",label:"בוצעה",cls:"p-ok"};
   if(s==="scheduled")return {k:"sched",label:"נקבע תור · "+fmt(st.date),cls:"p-teal"};
-  if(g.w>x.to)return x.type==="routine"?{k:"late",label:"עבר החלון",cls:"p-bad"}:{k:"skip",label:"לא בוצעה",cls:"p-gray"};
+  if(g.w>x.to)return x.type==="routine"?{k:"late",label:"באיחור",cls:"p-bad"}:{k:"skip",label:"לא בוצעה",cls:"p-gray"};
   if(g.w>=x.from)return {k:"now",label:"עכשיו בחלון",cls:"p-warn"};
   return {k:"soon",label:"בעוד "+(x.from-g.w)+" שב'",cls:"p-gray"};
 }
@@ -1406,6 +1407,12 @@ function vHome(){
   const nurse=nurseWeeks(p).find(w=>w>=g.w);
   let h='';
   if(SESSION.mode!=="account")h+='<div class="banner"><span>מצב דוגמה. שום דבר לא נשמר.</span><button class="btn sm ghost" data-action="onboard">יצירת חשבון</button></div>';
+  let ht='<section class="card"><span class="eyebrow">'+esc(t("today"))+'</span><div class="list">';
+  {const td0=iso(todayD()),tm=iso(addDays(todayD(),1));for(const a of apptsOf(p).filter(a=>a.date===td0||a.date===tm))ht+='<div class="li"><div class="main"><div class="t">'+(a.date===td0?'היום':'מחר')+(a.time?' ב-'+esc(a.time):'')+': '+esc(a.title)+'</div><div class="small muted">תור מהיומן שלך</div></div><span class="pill p-teal">תור</span></div>';}
+  for(const m of S.meds){const on=taken.includes(m.id);ht+='<div class="li"><div class="main"><div class="t">'+esc(m.name)+'</div><div class="small muted">'+esc(m.time)+' · '+esc(m.note||"")+'</div></div><button class="check" role="checkbox" aria-checked="'+on+'" aria-label="'+esc(m.name)+'" data-action="med" data-id="'+m.id+'">'+(on?'✓':'')+'</button></div>'}
+  if(nurse!==undefined)ht+='<div class="li"><div class="main"><div class="t">ביקור אחות בשבוע '+nurse+'</div><div class="small muted">לחץ דם, משקל ובדיקת שתן. אפשר להזין את התוצאות בפרופיל, והן יופיעו במדדים.</div></div><span class="pill p-teal">'+fmt(dateAtWeek(p.lmp,nurse))+'</span></div>';
+  ht+='</div></section>';
+  if(ht.includes('class="li"'))h+=ht;
   h+='<section class="card"><div class="hero">'+ring(p)+'<div style="display:grid;gap:8px"><div><div class="eyebrow">שלום '+esc(p.name.replace(" (דוגמה)",""))+'</div><h1 style="font-size:1.45rem">'+esc(t("week"))+' '+g.w+', '+esc(t("trimester"))+' '+tri+'</h1></div>'+
      '<div class="small muted">'+esc(t("dueDate"))+': '+fmt(edd)+'</div></div></div><div class="stats"><div class="stat"><b class="num">'+(g.days>280?g.days-280:left)+'</b><span class="small muted">'+esc(g.days>280?"ימים אחרי התאריך המשוער":t("daysLeft"))+'</span></div><div class="stat"><b class="num">'+Math.min(100,Math.round(g.days/280*100))+'%</b><span class="small muted">מההריון</span></div><div class="stat"><b class="num">'+Math.max(0,40-g.w)+'</b><span class="small muted">שבועות שנותרו</span></div></div>'+trustRow()+'</section>';
   if(p.kid)h+='<div class="banner"><span>את בתיק ההריון של '+esc(kidName(p.kid))+'.</span><button class="btn sm ghost" data-action="viewpp">חזרה למצב אחרי לידה</button></div>';else h+=ppBirthCard(p,g);
@@ -1415,20 +1422,15 @@ function vHome(){
     '<div class="small" style="background:var(--bad-soft);border-radius:10px;padding:8px 10px"><b>מתי לפנות מיד לחדר לידה:</b> '+esc(WARN_SIGNS)+'.</div></section>';
   if(nt){h+='<section class="card med"><div class="card-h"><span class="eyebrow">'+esc(t("nextTest"))+'</span><span class="pill '+ntS.cls+'">'+esc(ntS.label)+'</span></div>'+
      '<h2>'+esc(LANG==="en"?nt.en:nt.he)+'</h2><div class="muted small">שבועות '+nt.from+'–'+nt.to+' · '+fmt(dateAtWeek(p.lmp,nt.from))+' עד '+fmt(dateAtWeek(p.lmp,nt.to+1))+'</div><div class="small">'+esc(nt.desc)+'</div>'+
-     '<div class="row">'+(ntS.k==="sched"?'<button class="btn teal sm" data-action="tdone" data-id="'+nt.id+'">'+esc(t("markDone"))+'</button>':'<button class="btn teal sm" data-action="tsched" data-id="'+nt.id+'">'+esc(t("scheduled"))+'</button>')+'<button class="btn ghost sm" data-action="tab" data-v="tests">'+esc(t("seeAll"))+'</button></div></section>';}
+     '<div class="row">'+(ntS.k==="sched"?'<button class="btn teal sm" data-action="tdone" data-id="'+nt.id+'">'+esc(t("markDone"))+'</button>':'<button class="btn sm" data-action="tsched" data-id="'+nt.id+'">'+esc(t("scheduled"))+'</button>')+'<button class="btn ghost sm" data-action="tab" data-v="tests">'+esc(t("seeAll"))+'</button></div></section>';}
   const tb=toBook(p);
-  if(tb.length)h+='<section class="card med"><div class="card-h"><span class="eyebrow">תזכורת לקבוע תור</span><span class="pill p-warn">'+tb.length+'</span></div><div class="list">'+tb.map(x=>{const s=statusOf(p,x);return '<div class="li"><div class="main"><div class="t">'+esc(x.he)+'</div><div class="small muted">'+(s.k==="now"?'החלון פתוח עד שבוע '+x.to:'החלון נפתח בשבוע '+x.from+' · '+esc(fmt(dateAtWeek(p.lmp,x.from))))+'</div></div><button class="btn teal sm" data-action="appt" data-k="test" data-id="'+x.id+'">קבעתי</button><button class="btn ghost sm" data-action="bookrem" data-id="'+x.id+'" aria-label="לא להזכיר על '+esc(x.he)+'">לא להזכיר</button></div>'}).join("")+'</div><div class="small muted">באפליקציה המלאה תגיע התראה לטלפון שבועיים לפני שהחלון נפתח, ושוב כשהוא נפתח.</div></section>';
+  if(tb.length)h+='<section class="card med"><div class="card-h"><span class="eyebrow">תזכורת לקבוע תור</span><span class="pill p-warn">'+tb.length+'</span></div><div class="list">'+tb.map(x=>{const s=statusOf(p,x);return '<div class="li"><div class="main"><div class="t">'+esc(x.he)+'</div><div class="small muted">'+(s.k==="now"?'החלון פתוח עד שבוע '+x.to:'החלון נפתח בשבוע '+x.from+' · '+esc(fmt(dateAtWeek(p.lmp,x.from))))+'</div></div><button class="btn sm" data-action="appt" data-k="test" data-id="'+x.id+'">קבעתי</button><button class="btn ghost sm" data-action="bookrem" data-id="'+x.id+'" aria-label="לא להזכיר על '+esc(x.he)+'">לא להזכיר</button></div>'}).join("")+'</div><div class="small muted">באפליקציה המלאה תגיע התראה לטלפון שבועיים לפני שהחלון נפתח, ושוב כשהוא נפתח.</div></section>';
   h+='<section class="card clickcard" data-action="tab" data-v="metrics" role="button" tabindex="0" aria-label="המדדים שלי, מעבר לכל הגרפים"><div class="card-h"><span class="eyebrow">'+esc(t("latest"))+'</span><span class="btn ghost sm">לכל הגרפים ›</span></div>'+miniChart(p)+'<div class="grid2">';
   if(lm){const band=gainBand(bmiBand(p.height,p.pre),lm.week),gain=lm.weight-p.pre,inB=gain>=band[0]-0.05&&gain<=band[1]+0.05;
     h+='<div class="stat '+(inB?'ok':'warn')+'"><span class="small muted">משקל · שבוע '+lm.week+'</span><b class="num">'+lm.weight.toFixed(1)+' ק"ג</b><span class="pill '+(inB?'p-ok':'p-warn')+'">'+(gain>=0?'+':'')+gain.toFixed(1)+' ק"ג · '+(inB?'בטווח המומלץ':'מחוץ לטווח')+'</span></div>';
     {const bc=bpHigh(lm)?'bad':(lm.sys>=130||lm.dia>=85)?'warn':'ok';h+='<div class="stat '+bc+'"><span class="small muted">לחץ דם · '+(lm.src==="hospital"?'מבית החולים':'מדידה שלך')+'</span><b class="num">'+lm.sys+'/'+lm.dia+'</b><span class="pill p-'+bc+'">'+({bad:'גבוה. לפנות לצוות',warn:'גבולי. כדאי למדוד שוב',ok:'תקין'})[bc]+'</span></div>';}}
   if(lb){const diff=Math.round((lb.efw/ref[0]-1)*100);h+='<div class="stat '+(Math.abs(diff)<=15?'ok':'warn')+'" style="grid-column:1/-1"><span class="small muted">הערכת משקל העובר · אולטרסאונד שבוע '+lb.week+'</span><b class="num">'+lb.efw+' גרם · '+lb.len+' ס"מ</b><span class="small muted">הממוצע הכללי לשבוע הזה: כ-'+Math.round(ref[0])+' גרם ('+(diff>=0?'+':'')+diff+'%). הצוות שלך מפרש את האחוזון.</span></div>';}
   h+='</div><div class="legend"><span style="--c:var(--ok)">בטווח</span><span style="--c:var(--warn)">לשים לב</span><span style="--c:var(--bad)">לפנות לצוות</span></div></section>';
-  h+='<section class="card"><span class="eyebrow">'+esc(t("today"))+'</span><div class="list">';
-  {const td0=iso(todayD()),tm=iso(addDays(todayD(),1));for(const a of apptsOf(p).filter(a=>a.date===td0||a.date===tm))h+='<div class="li"><div class="main"><div class="t">'+(a.date===td0?'היום':'מחר')+(a.time?' ב-'+esc(a.time):'')+': '+esc(a.title)+'</div><div class="small muted">תור מהיומן שלך</div></div><span class="pill p-teal">תור</span></div>';}
-  for(const m of S.meds){const on=taken.includes(m.id);h+='<div class="li"><div class="main"><div class="t">'+esc(m.name)+'</div><div class="small muted">'+esc(m.time)+' · '+esc(m.note||"")+'</div></div><button class="check" role="checkbox" aria-checked="'+on+'" aria-label="'+esc(m.name)+'" data-action="med" data-id="'+m.id+'">'+(on?'✓':'')+'</button></div>'}
-  if(nurse!==undefined)h+='<div class="li"><div class="main"><div class="t">ביקור אחות בשבוע '+nurse+'</div><div class="small muted">לחץ דם, משקל ובדיקת שתן. אפשר להזין את התוצאות בפרופיל, והן יופיעו במדדים.</div></div><span class="pill p-teal">'+fmt(dateAtWeek(p.lmp,nurse))+'</span></div>';
-  h+='</div></section>';
   const hbLow=hbLowOf(p);
   if(hbLow)h+='<section class="card med"><span class="eyebrow">מותאם לתוצאות שלך</span><h3>ההמוגלובין שלך נמוך מהטווח</h3><div class="small">בבדיקת הדם האחרונה נמדד '+esc(hbOf(p))+' g/dL. כדאי לשלב מזונות עשירים בברזל: בשר אדום מבושל, קטניות, טחינה ועלים ירוקים, יחד עם ויטמין C לספיגה טובה יותר. תוסף ברזל רק לפי הנחיית הרופא/ה.</div><button class="btn ghost sm" data-action="ctab" data-v="food">למדריך האוכל</button></section>';
   return h;
@@ -1930,7 +1932,7 @@ function render(){
   const av=document.getElementById("avatarBtn");av.hidden=!!S.flow;document.getElementById("fab").hidden=!!S.flow;if(!S.flow){av.innerHTML=initial(me());{const n=remindersOf(me()).filter(r=>r.lvl!=="appt").length;if(n){av.innerHTML+='<span class="avbadge">'+n+'</span>';av.setAttribute("aria-label","פרופיל, "+n+" תזכורות")}}if(S.tab==="profile")av.setAttribute("aria-current","page");else av.removeAttribute("aria-current")}
   if(S.flow){const fv={auth:vAuth,signup:vSignup,login:vLogin,welcome:vWelcome,calc:vCalc,details:vDetails,planning:vPlanning}[S.flow]||vAuth;app.innerHTML=fv();nav.hidden=true;persist();calcPreview();return}
   {
-    const v=(ppOn()&&{home:vPPHome,tests:vTipa,metrics:vKidMetrics,content:vKidContent}[S.tab])||{home:vHome,tests:vTests,calendar:vCalendar,metrics:vMetrics,more:vMore,profile:vProfilePage,content:vContent}[S.tab]||vHome;
+    const v=(ppOn()&&{home:vPPHome,tests:vTipa,metrics:vKidMetrics,content:vKidContent,reminders:vRemPage}[S.tab])||{home:vHome,tests:vTests,calendar:vCalendar,metrics:vMetrics,more:vMore,profile:vProfilePage,content:vContent,reminders:vRemPage}[S.tab]||vHome;
     app.innerHTML='<div class="phone">'+v()+'</div>';nav.hidden=false;
     {const sc=document.querySelector('.wkchip[aria-pressed="true"]');if(sc){const r=sc.parentElement,a=sc.getBoundingClientRect(),b=r.getBoundingClientRect();r.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2)}}
     document.getElementById("navIn").innerHTML=NAV.map(n=>'<button data-action="tab" data-v="'+n[0]+'"'+(S.tab===n[0]?' aria-current="page"':'')+'>'+icon(n[1])+'<span>'+esc(ppOn()&&n[0]==="tests"?"טיפת חלב":t(n[0]))+'</span></button>').join("");
