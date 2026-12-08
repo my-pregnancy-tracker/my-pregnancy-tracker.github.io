@@ -433,7 +433,7 @@ function vTimeline(){
       const shown=ev.slice(0,4),openId=S.tlOpen&&S.tlOpen.split(":")[0]===String(w)?S.tlOpen.split(":")[1]:null;
       h+='<div class="tl-row'+(cur?' cur':'')+(past?' past':'')+(wMiss?' miss':wDone?' done':'')+'" data-action="week" data-v="'+w+'" '+(cur?'id="tlNow"':'')+'><button class="tl-wk tl-wkbtn num" data-action="week" data-v="'+w+'" aria-label="שבוע '+w+', כל המידע">'+w+'</button><span class="tl-node"></span><span class="tl-body">'+
         (cur?'<span class="pill p-rose">את כאן</span>':'')+
-        (ev.length?shown.map(e=>e.x?'<button class="tl-evb" data-action="tltest" data-v="'+w+'" data-id="'+e.x.id+'" aria-expanded="'+(openId===e.x.id)+'"><span class="tl-ev'+(["result","done"].includes(e.s.k)?' ok':e.s.k==="late"?' bad':'')+'"><i class="i-test"></i>'+esc(["result","done"].includes(e.s.k)?'✓ בוצעה: '+e.x.he:e.s.k==="late"?'⚠ עוד לא בוצעה: '+e.x.he:e.title)+'</span></button>':'<span class="tl-ev"><i class="i-'+e.k+'"></i>'+esc(e.title)+'</span>').join("")+(ev.length>4?'<span class="small muted">ועוד '+(ev.length-4)+'</span>':''):'<span class="small muted">'+esc(weekInfo(w)[0].slice(0,46))+(weekInfo(w)[0].length>46?'…':'')+'</span>')+
+        (ev.length?shown.map(e=>e.x?'<button class="tl-evb" data-action="tltest" data-v="'+w+'" data-id="'+e.x.id+'" aria-expanded="'+(openId===e.x.id)+'"><span class="tl-ev'+(["result","done"].includes(e.s.k)?' ok':e.s.k==="late"?' bad':'')+'"><i class="i-test"></i>'+esc(["result","done"].includes(e.s.k)?'בוצעה: '+e.x.he:e.s.k==="late"?'⚠ עוד לא בוצעה: '+e.x.he:e.title)+'</span></button>':'<span class="tl-ev"><i class="i-'+e.k+'"></i>'+esc(e.title)+'</span>').join("")+(ev.length>4?'<span class="small muted">ועוד '+(ev.length-4)+'</span>':''):'<span class="small muted">'+esc(weekInfo(w)[0].slice(0,46))+(weekInfo(w)[0].length>46?'…':'')+'</span>')+
         '</span><span class="tl-go" aria-hidden="true">‹</span></div>';
       if(openId){const x=testsFor(p).find(z=>z.id===openId);if(x)h+=testPanel(p,x);}}
   }
@@ -1104,7 +1104,7 @@ function vTipa(){const p=me(),kid=p.kid;const open=S.tipaOpen;
   let h=remBanner(p)+'<section class="card med"><h2>טיפת חלב: הציר של '+esc(kidName(kid))+'</h2><div class="small">המפגשים מהלידה ועד גיל 6, עם החיסונים לפי לוח משרד הבריאות, והבדיקות שלך אחרי הלידה (מסומנות "בשבילך"). לוחצים על מפגש כדי לסמן שבוצע, להזין מדידות ולהעלות מסמכים.</div><div class="small muted">התאריכים מחושבים מיום הלידה. המועד המדויק נקבע בטיפת חלב. מקור: <a href="'+MOH_LUAH+'" target="_blank" rel="noopener" style="color:var(--teal)">לוח חיסוני השגרה, משרד הבריאות</a></div></section><section class="card">';
   let shownNow=false;
   for(const v of ppItems(p)){const s=tipaStatus(kid,v),isOpen=open===v.id,ms=(kid.meas||[]).filter(m=>m.visit===v.id),fl=ms.some(m=>measFlag(kid,m).length);const cur=!shownNow&&s.k!=="done";if(cur)shownNow=true;
-    h+='<div class="tl-row'+(cur?' cur':'')+(s.k==="done"?' past done':s.k==="late"?' miss':'')+'" data-action="tipaopen" data-id="'+v.id+'" '+(cur?'id="tlNow"':'')+'><span class="tl-wk num" style="font-size:.72rem;min-width:46px">'+esc(fmt(tipaDate(kid,v)))+'</span><span class="tl-node"></span><span class="tl-body"><span class="tl-ev'+(s.k==="done"?' ok':s.k==="late"?' bad':'')+'"><b>'+(s.k==="done"?'✓ ':'')+esc(v.he)+'</b></span>'+(v.kind==="mom"?' <span class="pill p-rose">בשבילך</span>':'')+' <span class="pill '+s.cls+'">'+esc(s.label)+'</span>'+(fl?' <span class="pill p-warn">מדידה חריגה</span>':'')+(v.vax&&v.vax.length?'<span class="small muted" style="display:block">💉 '+esc(v.vax.length+' חיסונים')+'</span>':'')+((S.docs||[]).some(d=>d.test==="tipa:"+v.id)?'<span class="small muted">📎 מסמכים</span>':'')+'</span><span class="tl-go" aria-hidden="true">'+(isOpen?'⌄':'‹')+'</span></div>';
+    h+='<div class="tl-row'+(cur?' cur':'')+(s.k==="done"?' past done':s.k==="late"?' miss':'')+'" data-action="tipaopen" data-id="'+v.id+'" '+(cur?'id="tlNow"':'')+'><span class="tl-wk num" style="font-size:.72rem;min-width:46px">'+esc(fmt(tipaDate(kid,v)))+'</span><span class="tl-node"></span><span class="tl-body"><span class="tl-ev'+(s.k==="done"?' ok':s.k==="late"?' bad':'')+'"><b>'+esc(v.he)+'</b></span>'+(v.kind==="mom"?' <span class="pill p-rose">בשבילך</span>':'')+' <span class="pill '+s.cls+'">'+esc(s.label)+'</span>'+(fl?' <span class="pill p-warn">מדידה חריגה</span>':'')+(v.vax&&v.vax.length?'<span class="small muted" style="display:block">💉 '+esc(v.vax.length+' חיסונים')+'</span>':'')+((S.docs||[]).some(d=>d.test==="tipa:"+v.id)?'<span class="small muted">📎 מסמכים</span>':'')+'</span><span class="tl-go" aria-hidden="true">'+(isOpen?'⌄':'‹')+'</span></div>';
     if(isOpen)h+=tipaPanel(kid,v)}
   return h+'</section><div class="small muted" style="padding-inline:4px">תוכן כללי שעוד צריך לעבור אישור רפואי. לא מחליף את טיפת חלב.</div>'}
 function vKidMetrics(){const p=me(),kid=p.kid,ms=(kid.meas||[]).slice().sort((a,b)=>a.date<b.date?1:-1),inp='border:1px solid var(--line);border-radius:10px;padding:7px;background:var(--bg)';
@@ -1134,7 +1134,10 @@ function vKidSettings(){const p=me(),kid=p.kid;
    '<section class="card"><h3>תיק ההריון</h3><div class="small">כל הבדיקות, המדדים והמסמכים מההריון נשמרו. בסוף תקופת טיפת חלב הם עוברים ל"הריונות קודמים".</div><button class="btn ghost sm" style="justify-self:start" data-action="viewpreg">לתיק ההריון</button></section>'+
    '<section class="card"><h3>לחצתי על "ילדתי" בטעות</h3><div class="small">אפשר לחזור למעקב ההריון. הפרטים על הלידה יימחקו.</div><button class="btn ghost sm" style="justify-self:start" data-action="unborn">חזרה למעקב ההריון</button></section>'}
 function ppCalItems(p){const kid=p.kid,out=[];
-  for(const v of ppItems(p)){if(v.hosp)continue;const st=(kid.visits||{})[v.id]||{};out.push({date:st.date||iso(tipaDate(kid,v)),k:v.kind==="mom"?"user":"test",title:(st.done?"בוצע: ":st.date?"תור: ":v.kind==="mom"?"בשבילך: ":"טיפת חלב: ")+v.he})}
+  for(const v of ppItems(p)){const st=(kid.visits||{})[v.id]||{},mom=v.kind==="mom",done=!!st.done||!!v.hosp,date=st.date||iso(tipaDate(kid,v));
+    const pre=mom?"בדיקה שלך, ":(v.kind==="kid"&&!v.hosp&&!v.he.includes("טיפת חלב")?"טיפת חלב, ":"");
+    out.push({date,k:mom?"user":"test",title:(done?"בוצע: ":st.date?"תור: ":"צפוי: ")+pre+v.he});
+    if(v.vax&&v.vax.length)out.push({date,k:"test",title:(done?"חיסונים שניתנו: ":st.date?"חיסונים בתור: ":"חיסונים צפויים: ")+v.vax.join(", ")});}
   for(const e of p.events)if(e.date>=kid.dob)out.push({date:e.date,time:e.time,k:"user",title:evTitle(e),ref:e.kind?{k:"ev",id:e.id}:null});
   return out.sort((a,b)=>a.date<b.date?-1:1)}
 /* ---------- actions and forms ---------- */
@@ -1471,7 +1474,7 @@ function calItems(p){
 function vCalendar(){
   if(S.weekSel&&!ppOn())return vWeek(S.weekSel);
   const v=S.calView||"timeline";
-  if(ppOn())return '<div class="seg" style="justify-self:start"><button data-action="calview" data-v="timeline" aria-pressed="'+(v==="timeline")+'">טיפת חלב</button><button data-action="calview" data-v="month" aria-pressed="'+(v==="month")+'">לוח שנה</button></div>'+(v==="timeline"?vTipa():vCalMonth());
+  if(ppOn())return vCalMonth();
   let h='<div class="seg" style="justify-self:start"><button data-action="calview" data-v="timeline" aria-pressed="'+(v==="timeline")+'">ציר זמן</button><button data-action="calview" data-v="month" aria-pressed="'+(v==="month")+'">לוח שנה</button></div>';
   return h+(v==="timeline"?vTimeline():vCalMonth());
 }
