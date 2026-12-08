@@ -1,4 +1,4 @@
-const C='preg-v5',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-180.png','logo-256.png'];
+const C='preg-v6',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-180.png','logo-256.png','art-support.jpg','art-massage.jpg','art-yoga.jpg','art-birth.jpg','art-food.jpg','art-sleep.jpg','art-glucose.jpg','art-ultra.jpg','art-walk.jpg','art-belly.jpg','art-nausea.jpg','art-vax.jpg','art-crawl.jpg','art-teeth.jpg','art-solids.jpg','art-tummy.jpg','art-cry.jpg','art-crib.jpg','art-newfam.jpg','art-nurse.jpg','art-acu.jpg','art-catcow.jpg','art-talk.jpg','art-car.jpg','art-back.jpg','art-plan.jpg','art-rest.jpg','art-toddler.jpg','art-mood.jpg','art-recover.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request)))});
